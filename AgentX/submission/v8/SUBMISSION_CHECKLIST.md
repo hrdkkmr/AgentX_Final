@@ -10,7 +10,7 @@ The source ZIP is supplementary and does not replace the repository URL.
 ## Team fields to complete later
 
 Fill the registered team name, Team ID and team leader in team_details.json.
-Repository: https://github.com/shubhamcore/agentx-anticipatory-commerce
+Repository: https://github.com/hrdkkmr/AgentX_Final/tree/master/AgentX
 The publishing script verifies this URL after push. Supply the final Google
 Drive folder URL after uploading and checking evaluator access.
 

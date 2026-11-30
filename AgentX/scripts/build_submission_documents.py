@@ -150,7 +150,7 @@ The source ZIP is supplementary and does not replace the repository URL.
 ## Team fields to complete later
 
 Fill the registered team name, Team ID and team leader in team_details.json.
-Repository: https://github.com/shubhamcore/agentx-anticipatory-commerce
+Repository: https://github.com/hrdkkmr/AgentX_Final/tree/master/AgentX
 The publishing script verifies this URL after push. Supply the final Google
 Drive folder URL after uploading and checking evaluator access.
 
@@ -176,6 +176,6 @@ The local submission ZIP may include the original kit for the competition's
 reproduction convenience. Its ownership remains with the organizer.'''
 md_pdf('SUBMISSION_GUIDE',checklist)
 (SUB/'SUBMISSION_CHECKLIST.md').write_text(checklist,encoding='utf8')
-(SUB/'team_details.json').write_text(json.dumps({'team_name':'','team_id':'','team_leader':'','repository_url':'https://github.com/shubhamcore/agentx-anticipatory-commerce','drive_folder_url':''},indent=2),encoding='utf8')
-(SUB/'CODE_REPOSITORY_LINK.txt').write_text('https://github.com/shubhamcore/agentx-anticipatory-commerce\n',encoding='utf8')
+(SUB/'team_details.json').write_text(json.dumps({'team_name':'','team_id':'','team_leader':'','repository_url':'https://github.com/hrdkkmr/AgentX_Final/tree/master/AgentX','drive_folder_url':''},indent=2),encoding='utf8')
+(SUB/'CODE_REPOSITORY_LINK.txt').write_text('https://github.com/hrdkkmr/AgentX_Final/tree/master/AgentX\n',encoding='utf8')
 print('Prepared PDFs and checklist; abstract words:',len(abstract.split()))
