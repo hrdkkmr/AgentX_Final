@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>AgentX V8 — Early Commit Demo</title>
+<style>
+:root{--bg:#09131f;--panel:#0f1d2d;--border:#1b3448;--text:#ddeaf6;--muted:#4e6e82;--green:#4ade80;--blue:#60a5fa;--yellow:#fbbf24;--pink:#f472b6;--accent:#22d3ee;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 'Segoe UI',system-ui,sans-serif;}
+header{padding:18px 32px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:20px;}
+.logo{font-weight:800;font-size:21px;letter-spacing:.06em;color:var(--accent);}
+.logo span{color:var(--muted);font-weight:400;}
+.subtitle{color:var(--muted);font-size:12px;letter-spacing:.04em;}
+main{max-width:1080px;margin:0 auto;padding:24px 20px 56px;}
+.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;}
+.tab-btn{padding:7px 16px;border:1px solid var(--border);background:var(--panel);color:var(--muted);border-radius:20px;cursor:pointer;font-size:13px;transition:all .2s;}
+.tab-btn.active,.tab-btn:focus{outline:none;border-color:var(--accent);color:var(--accent);background:rgba(34,211,238,.07);}
+.tab-btn:hover:not(.active){border-color:#2a4a5e;color:var(--text);}
+.request-panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:22px 24px;margin-bottom:16px;}
+.section-label{font-size:10px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;margin-bottom:10px;}
+.words{font-size:21px;line-height:2;min-height:56px;word-spacing:4px;}
+.w-past{color:var(--text);}
+.w-future{color:#1d3448;}
+.w-current{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:4px;}
+.w-commit{background:rgba(74,222,128,.14);color:var(--green);border-radius:5px;padding:1px 5px;font-weight:700;}
+.controls{display:flex;align-items:center;gap:12px;margin-top:18px;}
+.btn{padding:7px 18px;border:1px solid var(--border);background:rgba(34,211,238,.09);color:var(--accent);border-radius:8px;cursor:pointer;font-size:13px;font-weight:700;letter-spacing:.05em;transition:all .2s;user-select:none;}
+.btn:hover{background:rgba(34,211,238,.18);}
+.btn.paused{background:rgba(251,191,36,.09);color:var(--yellow);border-color:rgba(251,191,36,.4);}
+.progress-wrap{flex:1;display:flex;flex-direction:column;gap:4px;}
+.progress{height:5px;background:var(--border);border-radius:3px;cursor:pointer;position:relative;}
+.progress-fill{height:100%;border-radius:3px;background:var(--accent);transition:width .12s;}
+.prog-label{font-size:11px;color:var(--muted);}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:0;}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:20px 22px;}
+.badges{display:flex;flex-direction:column;gap:9px;}
+.badge{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-radius:10px;border:1px solid var(--border);transition:all .35s;}
+.badge.empty{color:var(--muted);background:transparent;}
+.badge.filled{border-color:rgba(74,222,128,.35);background:rgba(74,222,128,.06);}
+.badge.flash{animation:flash .45s ease;}
+.b-key{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.7;}
+.b-val{font-size:14px;font-weight:700;color:var(--green);}
+.badge.empty .b-val{color:#2a4a5e;font-weight:400;}
+@keyframes flash{0%{background:rgba(74,222,128,.28);transform:scale(1.03);}100%{background:rgba(74,222,128,.06);transform:scale(1);}}
+.commit-area{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:188px;text-align:center;}
+.wait-msg{color:var(--muted);}
+.wait-icon{font-size:38px;margin-bottom:8px;opacity:.6;}
+.commit-card{animation:popIn .45s cubic-bezier(.34,1.56,.64,1);}
+@keyframes popIn{0%{transform:scale(.55);opacity:0;}100%{transform:scale(1);opacity:1;}}
+.c-label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--green);opacity:.7;margin-bottom:2px;}
+.c-id{font-size:42px;font-weight:800;color:var(--green);letter-spacing:.04em;line-height:1.1;}
+.c-name{font-size:15px;font-weight:600;color:var(--text);margin-top:4px;}
+.c-price{font-size:13px;color:var(--muted);margin-top:2px;}
+.c-early{display:inline-block;margin-top:10px;padding:4px 14px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.35);border-radius:20px;font-size:12px;color:var(--green);font-weight:600;}
+.score-section{margin-top:16px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:20px 24px;}
+.score-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:14px;}
+.score-card{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:14px 18px;}
+.score-metric{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px;}
+.score-v7{font-size:18px;font-weight:600;color:var(--muted);}
+.score-v8{font-size:28px;font-weight:800;color:var(--green);}
+.score-label{font-size:11px;color:var(--muted);margin-top:2px;}
+.arrow{color:var(--accent);font-size:16px;vertical-align:middle;margin:0 4px;}
+@media(max-width:680px){.panels{grid-template-columns:1fr;}.score-grid{grid-template-columns:1fr 1fr;}}
+</style>
+
+<header>
+  <div>
+    <div class="logo">AGENTX <span>V8</span></div>
+    <div class="subtitle">ANTICIPATORY COMMERCE AGENT &mdash; EARLY COMMIT DEMO</div>
+  </div>
+</header>
+
+<main>
+  <div class="tabs" id="tabs"></div>
+
+  <div class="request-panel">
+    <div class="section-label">Shopper request &mdash; word-by-word stream</div>
+    <div class="words" id="words"></div>
+    <div class="controls">
+      <button class="btn" id="playBtn">&#9654; Play</button>
+      <div class="progress-wrap">
+        <div class="progress" id="progress">
+          <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+        <div class="prog-label" id="progLabel">Word 0 of 0</div>
+      </div>
+      <button class="btn" id="resetBtn">&#8635; Reset</button>
+    </div>
+  </div>
+
+  <div class="panels">
+    <div class="panel">
+      <div class="section-label">Detected constraints</div>
+      <div class="badges" id="badges"></div>
+    </div>
+    <div class="panel">
+      <div class="section-label">Early commit</div>
+      <div class="commit-area" id="commitArea">
+        <div class="wait-msg" id="waitMsg"><div class="wait-icon">&#8987;</div>Waiting for sufficient evidence&hellip;</div>
+        <div class="commit-card" id="commitCard" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="score-section">
+    <div class="section-label">Official public development results &mdash; 300 requests</div>
+    <div class="score-grid">
+      <div class="score-card">
+        <div class="score-metric">Score</div>
+        <div><span class="score-v7">40.0</span><span class="arrow">&#8594;</span><span class="score-v8">42.7</span></div>
+        <div class="score-label">+2.7 from earliness</div>
+      </div>
+      <div class="score-card">
+        <div class="score-metric">Accuracy</div>
+        <div class="score-v8">300/300</div>
+        <div class="score-label">Zero wrong commits</div>
+      </div>
+      <div class="score-card">
+        <div class="score-metric">Mean earliness</div>
+        <div><span class="score-v7">0</span><span class="arrow">&#8594;</span><span class="score-v8">0.59</span></div>
+        <div class="score-label">words before end (4.4%)</div>
+      </div>
+      <div class="score-card">
+        <div class="score-metric">Searches / request</div>
+        <div class="score-v8">1.00</div>
+        <div class="score-label">Zero wasted searches</div>
+      </div>
+      <div class="score-card">
+        <div class="score-metric">Oracle ceiling</div>
+        <div class="score-v8">16.3%</div>
+        <div class="score-label">V8 earns 4.4% of that</div>
+      </div>
+      <div class="score-card">
+        <div class="score-metric">Baseline score</div>
+        <div class="score-v8">20.0</div>
+        <div class="score-label">V8 is 2.14&times; baseline</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const TRACES = [{"id":"dev-0196","label":"Plain request \u2014 early commit","accent":"#4ade80","text":"show me Urbanyx black hoodie XXL, below two thousand five hundred for office","words":["show","me","Urbanyx","black","hoodie","XXL,","below","two","thousand","five","hundred","for","office"],"tags":[],"steps":[{"word":"show","filters":{}},{"word":"me","filters":{}},{"word":"Urbanyx","filters":{"brand":"urbanyx"}},{"word":"black","filters":{"colour":"black","brand":"urbanyx"}},{"word":"hoodie","filters":{"category":"hoodies","colour":"black","brand":"urbanyx"}},{"word":"XXL,","filters":{"category":"hoodies","colour":"black","size":"xxl","brand":"urbanyx"}},{"word":"below","filters":{"category":"hoodies","colour":"black","size":"xxl","brand":"urbanyx"},"commit":"P0657"},{"word":"two","filters":{"category":"hoodies","colour":"black","size":"xxl","brand":"urbanyx","max_price":2}},{"word":"thousand","filters":{"category":"hoodies","colour":"black","size":"xxl","brand":"urbanyx","max_price":2000}},{"word":"five","filters":{"category":"hoodies","colour":"black","size":"xxl","brand":"urbanyx","max_price":2005}},{"word":"hundred","filters":{"category":"hoodies","colour":"black","size":"xxl","brand":"urbanyx","max_price":2500}},{"word":"for","filters":{"category":"hoodies","colour":"black","size":"xxl","brand":"urbanyx","max_price":2500}},{"word":"office","filters":{"category":"hoodies","colour":"black","size":"xxl","brand":"urbanyx","max_price":2500}}],"final":"P0657","product":{"id":"P0657","brand":"Urbanyx","category":"hoodies","colour":"black","size":"XXL","price":1049}},{"id":"dev-0269","label":"Correction \u2014 waits, then commits","accent":"#60a5fa","text":"show me navy blue, no no, brown Urbanyx jacket size L, max 2,000 need it this week","words":["show","me","navy","blue,","no","no,","brown","Urbanyx","jacket","size","L,","max","2,000","need","it","this","week"],"tags":["correction"],"steps":[{"word":"show","filters":{}},{"word":"me","filters":{}},{"word":"navy","filters":{"colour":"navy"}},{"word":"blue,","filters":{"colour":"navy"}},{"word":"no","filters":{"colour":"navy"}},{"word":"no,","filters":{"colour":"navy"}},{"word":"brown","filters":{"colour":"brown"}},{"word":"Urbanyx","filters":{"colour":"brown","brand":"urbanyx"}},{"word":"jacket","filters":{"category":"jackets","colour":"brown","brand":"urbanyx"}},{"word":"size","filters":{"category":"jackets","colour":"brown","brand":"urbanyx"}},{"word":"L,","filters":{"category":"jackets","colour":"brown","size":"l","brand":"urbanyx"}},{"word":"max","filters":{"category":"jackets","colour":"brown","size":"l","brand":"urbanyx"}},{"word":"2,000","filters":{"category":"jackets","colour":"brown","size":"l","brand":"urbanyx","max_price":2000}},{"word":"need","filters":{"category":"jackets","colour":"brown","size":"l","brand":"urbanyx","max_price":2000},"commit":"P0788"},{"word":"it","filters":{"category":"jackets","colour":"brown","size":"l","brand":"urbanyx","max_price":2000}},{"word":"this","filters":{"category":"jackets","colour":"brown","size":"l","brand":"urbanyx","max_price":2000}},{"word":"week","filters":{"category":"jackets","colour":"brown","size":"l","brand":"urbanyx","max_price":2000}}],"final":"P0788","product":{"id":"P0788","brand":"Urbanyx","category":"jackets","colour":"brown","size":"L","price":1599}},{"id":"dev-0103","label":"Hindi-English \u2014 early commit","accent":"#f472b6","text":"mujhe gulabi Mehrin dress XS saadhe teen hazaar tak chahiye","words":["mujhe","gulabi","Mehrin","dress","XS","saadhe","teen","hazaar","tak","chahiye"],"tags":["code_mixed"],"steps":[{"word":"mujhe","filters":{}},{"word":"gulabi","filters":{"colour":"pink"}},{"word":"Mehrin","filters":{"colour":"pink","brand":"mehrin"}},{"word":"dress","filters":{"category":"dresses","colour":"pink","brand":"mehrin"}},{"word":"XS","filters":{"category":"dresses","colour":"pink","size":"xs","brand":"mehrin"}},{"word":"saadhe","filters":{"category":"dresses","colour":"pink","size":"xs","brand":"mehrin"},"commit":"P0515"},{"word":"teen","filters":{"category":"dresses","colour":"pink","size":"xs","brand":"mehrin"}},{"word":"hazaar","filters":{"category":"dresses","colour":"pink","size":"xs","brand":"mehrin"}},{"word":"tak","filters":{"category":"dresses","colour":"pink","size":"xs","brand":"mehrin","max_price":3500}},{"word":"chahiye","filters":{"category":"dresses","colour":"pink","size":"xs","brand":"mehrin","max_price":3500}}],"final":"P0515","product":{"id":"P0515","brand":"Mehrin","category":"dresses","colour":"pink","size":"XS","price":3399}},{"id":"dev-0291","label":"Size-free category \u2014 3 filters","accent":"#fbbf24","text":"get me grey Packwise rucksack less than 1000 need it this week","words":["get","me","grey","Packwise","rucksack","less","than","1000","need","it","this","week"],"tags":[],"steps":[{"word":"get","filters":{}},{"word":"me","filters":{}},{"word":"grey","filters":{"colour":"grey"}},{"word":"Packwise","filters":{"colour":"grey","brand":"packwise"}},{"word":"rucksack","filters":{"category":"backpacks","colour":"grey","brand":"packwise"}},{"word":"less","filters":{"category":"backpacks","colour":"grey","brand":"packwise"},"commit":"P0921"},{"word":"than","filters":{"category":"backpacks","colour":"grey","brand":"packwise"}},{"word":"1000","filters":{"category":"backpacks","colour":"grey","brand":"packwise","max_price":1000}},{"word":"need","filters":{"category":"backpacks","colour":"grey","brand":"packwise","max_price":1000}},{"word":"it","filters":{"category":"backpacks","colour":"grey","brand":"packwise","max_price":1000}},{"word":"this","filters":{"category":"backpacks","colour":"grey","brand":"packwise","max_price":1000}},{"word":"week","filters":{"category":"backpacks","colour":"grey","brand":"packwise","max_price":1000}}],"final":"P0921","product":{"id":"P0921","brand":"Packwise","category":"backpacks","colour":"grey","size":"","price":999}}];
+
+const SLOTS=[['category','Category'],['brand','Brand'],['colour','Colour'],['size','Size'],['max_price','Max Price']];
+
+let sel=0,pos=0,timer=null,lastFilters={},lastCommit=null;
+
+function fmtVal(key,val){
+  if(val===undefined||val===null||val==='')return '';
+  if(key==='max_price')return '\u20b9'+Number(val).toLocaleString('en-IN');
+  return String(val).charAt(0).toUpperCase()+String(val).slice(1);
+}
+function capFirst(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s;}
+
+function renderBadges(filters){
+  const c=document.getElementById('badges');
+  c.innerHTML='';
+  SLOTS.forEach(([key,label])=>{
+    const val=filters[key];
+    const prev=lastFilters[key];
+    const d=document.createElement('div');
+    const filled=val!==undefined&&val!==null&&val!=='';
+    const changed=filled&&(val!==prev);
+    d.className='badge '+(filled?'filled':'empty')+(changed?' flash':'');
+    d.innerHTML=`<span class="b-key">${label}</span><span class="b-val">${filled?fmtVal(key,val):'&mdash;'}</span>`;
+    c.appendChild(d);
+  });
+}
+
+function renderCommit(demo){
+  const committed=demo.steps.slice(0,pos).find(s=>s.commit);
+  const card=document.getElementById('commitCard');
+  const wait=document.getElementById('waitMsg');
+  if(committed){
+    if(committed.commit!==lastCommit){
+      lastCommit=committed.commit;
+      const p=demo.product;
+      const cidx=demo.steps.findIndex(s=>s.commit);
+      const earlyWords=demo.steps.length-1-cidx;
+      const catDisplay=capFirst(p.category);
+      card.innerHTML=`<div class="c-label">Early commit fired</div><div class="c-id">${p.id}</div><div class="c-name">${p.brand} ${catDisplay} &middot; ${capFirst(p.colour)}${p.size?' &middot; '+p.size.toUpperCase():''}</div><div class="c-price">\u20b9${Number(p.price).toLocaleString('en-IN')}</div><div class="c-early">&#9889; ${earlyWords} word${earlyWords!==1?'s':''} before end</div>`;
+      card.style.display='block';
+      wait.style.display='none';
+    }
+  } else {
+    if(lastCommit!==null){lastCommit=null;card.style.display='none';wait.style.display='block';}
+  }
+}
+
+function render(){
+  const demo=TRACES[sel];
+  const steps=demo.steps;
+  const total=steps.length;
+  document.getElementById('words').innerHTML=demo.words.map((w,i)=>{
+    const isCommitWord=steps[i]&&steps[i].commit;
+    const cls=i<pos?(isCommitWord?'w-commit':'w-past'):i===pos?'w-current':'w-future';
+    return`<span class="${cls}">${w}</span> `;
+  }).join('');
+  document.getElementById('progressFill').style.width=(total?pos/total*100:0)+'%';
+  document.getElementById('progLabel').textContent='Word '+pos+' of '+total;
+  const curFilters=pos>0?steps[pos-1].filters:{};
+  renderBadges(curFilters);
+  renderCommit(demo);
+  lastFilters={...curFilters};
+}
+
+function stop(){clearInterval(timer);timer=null;const b=document.getElementById('playBtn');b.textContent='\u25B6 Play';b.classList.remove('paused');}
+function play(){
+  if(timer){stop();return;}
+  const demo=TRACES[sel];
+  if(pos>=demo.steps.length){pos=0;lastFilters={};lastCommit=null;render();}
+  const b=document.getElementById('playBtn');b.textContent='\u23F8 Pause';b.classList.add('paused');
+  timer=setInterval(()=>{pos++;render();if(pos>=demo.steps.length)stop();},620);
+}
+function reset(){stop();pos=0;lastFilters={};lastCommit=null;render();}
+function selectDemo(i){
+  stop();sel=i;pos=0;lastFilters={};lastCommit=null;
+  document.querySelectorAll('.tab-btn').forEach((b,j)=>b.classList.toggle('active',j===i));
+  render();
+}
+
+const tabsEl=document.getElementById('tabs');
+TRACES.forEach((d,i)=>{
+  const b=document.createElement('button');
+  b.className='tab-btn'+(i===0?' active':'');
+  b.textContent=d.label;
+  b.onclick=()=>selectDemo(i);
+  tabsEl.appendChild(b);
+});
+document.getElementById('playBtn').onclick=play;
+document.getElementById('resetBtn').onclick=reset;
+render();
+</script>
+</html>

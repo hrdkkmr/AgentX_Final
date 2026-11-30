@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c ':*)",
+      "Bash(python official_kit/evaluate.py --agent submission_v8.py --no-baseline)"
+    ]
+  }
+}
